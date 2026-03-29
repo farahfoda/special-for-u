@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gift</title> <style>
+        body {
+            margin: 0;
+            background-color: #ffc0cb; 
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            overflow: hidden;
+            direction: rtl;
+        }
+
+        .floatItem {
+            position: absolute;
+            font-size: 40px;
+            bottom: -50px;
+            animation: floatUp 6s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes floatUp {
+            to { transform: translateY(-120vh) rotate(360deg); }
+        }
+
+        #content-wrapper {
+            position: relative;
+            z-index: 10;
+            padding-top: 10vh;
+        }
+
+        #questionText {
+            font-size: 28px;
+            font-weight: bold;
+            color: #d81b60;
+            text-shadow: 1px 1px white;
+        }
+
+        input {
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid #ff66b2;
+            width: 80%;
+            max-width: 350px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 20px;
+            outline: none;
+        }
+
+        #nextBtn {
+            padding: 15px 40px;
+            font-size: 20px;
+            margin-top: 25px;
+            background: #ff4b5c;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* الزرار السريع جداً */
+        #runBtn {
+            position: absolute;
+            display: none;
+            padding: 20px 30px;
+            background: #ff1493;
+            color: white;
+            border: 3px solid white;
+            border-radius: 60px;
+            z-index: 1000;
+            font-weight: bold;
+            font-size: 22px;
+            transition: none; /* شيلنا الـ transition عشان يتحرك فوراً وبدون نعومة */
+            cursor: pointer;
+        }
+
+        #messageBox {
+            display: none;
+            width: 90%;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 25px;
+            font-size: 26px;
+            line-height: 1.6;
+            color: #d81b60;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(216, 27, 96, 0.2);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 12px;
+            height: 30px;
+            background-color: #ff1493;
+            margin-right: 5px;
+            vertical-align: middle;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body onclick="playMusicOnce()">
+
+<audio id="bgMusic" loop>
+    <source src="https://files.catbox.moe/qku2ma.mp3" type="audio/mpeg">
+</audio>
+
+<div id="content-wrapper">
+    <div id="qZone">
+        <p id="questionText"></p>
+        <input type="text" id="answerInput" placeholder="اكتب هنا..." onfocus="playMusicOnce()">
+        <br>
+        <button id="nextBtn" onclick="nextQuestion()">التالي ✨</button>
+    </div>
+
+    <button id="runBtn" onclick="startSurprise()">دوس هنا لو شاطر 😈</button>
+    
+    <div id="messageBox">
+        <div id="typedText"></div><span class="cursor"></span>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        "اسمك إيه؟",
+        "عندك كام سنة دلوقتي؟",
+        "مين الحلو اللي كبر وبقا عنده 18؟ 🎉",
+        "مين البنت اللي بتحبها؟",
+        "نفسك في إيه؟"
+    ];
+
+    let current = 0;
+    const music = document.getElementById("bgMusic");
+    const qText = document.getElementById("questionText");
+    const aInput = document.getElementById("answerInput");
+    const runBtn = document.getElementById("runBtn");
+
+    qText.innerText = questions[current];
+
+    let musicStarted = false;
+    function playMusicOnce() {
+        if (!musicStarted) {
+            music.play().catch(e => console.log("Audio interaction required"));
+            musicStarted = true;
+        }
+    }
+
+    function startFloating() {
+        const emojis = ["🎈", "🎈", "🎂", "🍰", "✨", "💖"];
+        setInterval(() => {
+            const item = document.createElement("div");
+            item.className = "floatItem";
+            item.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            item.style.left = Math.random() * 95 + "vw";
+            item.style.animationDuration = (4 + Math.random() * 3) + "s";
+            document.body.appendChild(item);
+            setTimeout(() => item.remove(), 7000);
+        }, 500);
+    }
+    startFloating();
+
+    function nextQuestion() {
+        if(aInput.value.trim() === "") return;
+        playMusicOnce();
+
+        current++;
+        if(current < questions.length) {
+            qText.innerText = questions[current];
+            aInput.value = "";
+        } else {
+            document.getElementById("qZone").style.display = "none";
+            runBtn.style.display = "block";
+            // السرعة بقت 200 مللي ثانية (سريع جداً!)
+            setInterval(() => {
+                const x = Math.random() * (window.innerWidth - 180);
+                const y = Math.random() * (window.innerHeight - 150);
+                runBtn.style.left = x + "px";
+                runBtn.style.top = y + "px";
+            }, 200); 
+        }
+    }
+
+    const finalMessage = `Kokiii Happy Birthday To You 🎂
+كُل سنة وانت طيب يا حبيبي وحقيقي حقيقي أحلي حد يكبر سنة ويكون عنده 18 هييييه 😍
+عارفة ان احنا كان لازم نكون مع بعض وبنحتفل بعيد ميلادك دلوقتي بس المسافات… وتباً للمسافات!
+عايزة أعبرلك عن قد إيه أنا بحبك وعن قد إيه انت أغلى حد في حياتي 💖
+كل لحظة بقضيها معاك بتعلمني قد إيه الدنيا معاك تووووحفه وقد إيه أنا اختارت صح وكل الميموريز بتاعتنا مع بعض مبتتنسيش حقيقي عشان هي في قلبي.
+ربنا يخليك ليا دايمًا ياروحي ويحققلك كل حاجة نفسك فيها ويخلي أيامك كلها فرح (اللي هو انا) وضحك.
+والسنة الجاية بقا تتجوزني..
+بحبك ❤️`;
+
+    function startSurprise() {
+        runBtn.style.display = "none";
+        document.getElementById("messageBox").style.display = "block";
+        typeWriter(finalMessage);
+    }
+
+    function typeWriter(text) {
+        let i = 0;
+        const speed = 80; 
+        function type() {
+            if (i < text.length) {
+                document.getElementById("typedText").innerHTML += text.charAt(i).replace(/\n/g, '<br>');
+                i++;
+                setTimeout(type, speed);
+                const box = document.getElementById("messageBox");
+                box.scrollTop = box.scrollHeight;
+            } else {
+                document.querySelector(".cursor").style.display = "none";
+            }
+        }
+        type();
+    }
+</script>
+
+</body>
+</html>
